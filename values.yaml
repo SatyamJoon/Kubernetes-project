@@ -1,0 +1,49 @@
+mongodb-deployment:
+  replicas: 1
+  labels:
+    app: mongodb
+  name: mongodb
+  image: 
+    repository: saiteja2502/userprofileretail
+    tag: latest
+  service:
+    containerPort: 27017
+  config:
+    MONGO_INITDB_DATABASE: "myDatabase"
+
+mongodb-service:
+  namespace: satyam-ns
+  labels:
+      app: mongodb
+  service:
+      - port: 27017
+        targetPort: 27017
+
+usernode-js-service:
+  namespace: satyam-ns
+  service:
+    type: LoadBalancer
+    port: 3130
+    targetPort: 3130
+  labels:
+      app: userprofile
+  
+user-profile.deployment:
+  namespace: satyam-ns
+
+  replicas: 2
+  labels:
+    app: userprofile
+  name: usernode-js
+  image:
+    repository: saiteja2502/userprofileretail
+    tag: latest
+  service:
+    port: 3130  
+  secrets:
+    MONGODB_URI: "mongodb://mongodb:27017/myDatabase"  # Match this to your MongoDB deployment
+    SESSION_SECRET: "1234"
+    EMAIL_USER: "chagantyteja2502@gmail.com"
+    EMAIL_PASS: "yxoq bjuk rdnt alzp"
+  config:
+    PORT: "3130"
